@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contador de Alunos - Ensino Fundamental</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Remove setas padrão do input number para um visual mais limpo */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-modal {
+      animation: fadeInScale 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Principal -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Contador de Alunos</h1>
+            <p class="text-xs text-slate-500">Ensino Fundamental • 1º ao 9º Ano (37 turmas)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações Globais -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btnOpenDirectorModal"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 text-sm font-medium transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span id="headerDirectorLabel">E-mail do Diretor</span>
+        </button>
+
+        <button
+          id="btnFinishCount"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold transition shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Finalizar Contagem
+        </button>
+
+        <button
+          id="btnExportCurrentCsv"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          CSV
+        </button>
+
+        <button
+          id="btnOpenResetModal"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 active:scale-[0.98] text-rose-600 border border-rose-200 text-sm font-medium transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          Zerar Tudo
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação Principal (Contagem Atual vs Histórico) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100 bg-slate-50/70">
+      <nav class="flex gap-1 -mb-px overflow-x-auto" aria-label="Abas principais">
+        <button
+          type="button"
+          data-tab="contagem"
+          class="main-tab-btn inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          Contagem Atual
+        </button>
+        <button
+          type="button"
+          data-tab="historico"
+          class="main-tab-btn inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 whitespace-nowrap transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Histórico (Dia / Semana / Mês)
+          <span id="historyCountBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+    <!-- ================= ABA: CONTAGEM ATUAL ================= -->
+    <div id="tab-contagem" class="space-y-6">
+      <!-- Cards de Resumo Geral -->
+      <section aria-label="Resumo geral" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-2xl p-5 shadow-md flex items-center justify-between">
+          <div>
+            <p class="text-indigo-100 text-sm font-medium">Total Geral de Alunos</p>
+            <p id="statTotalStudents" class="text-4xl font-extrabold tracking-tight mt-1">0</p>
+            <p class="text-xs text-indigo-200 mt-1">Soma em tempo real da escola</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-slate-500 text-sm font-medium">Total de Turmas</p>
+            <p id="statTotalClasses" class="text-3xl font-bold text-slate-900 mt-1">37</p>
+            <p class="text-xs text-slate-400 mt-1">2º Ano inclui a turma E</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-slate-500 text-sm font-medium">Média por Turma</p>
+            <p id="statAverage" class="text-3xl font-bold text-slate-900 mt-1">0,0</p>
+            <p class="text-xs text-slate-400 mt-1">Alunos por sala (37 turmas)</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra de Filtros e Status -->
+      <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="inline-flex bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm w-full sm:w-auto overflow-x-auto">
+          <button type="button" data-filter="all" class="filter-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition bg-indigo-600 text-white shadow-sm">
+            Todas (1º ao 9º)
+          </button>
+          <button type="button" data-filter="iniciais" class="filter-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+            Anos Iniciais (1º ao 5º)
+          </button>
+          <button type="button" data-filter="finais" class="filter-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+            Anos Finais (6º ao 9º)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="saveStatus">Salvo automaticamente no navegador</span>
+        </div>
+      </section>
+
+      <!-- Lista de Séries e Turmas -->
+      <section id="gradesContainer" class="space-y-5"></section>
+    </div>
+
+    <!-- ================= ABA: HISTÓRICO ================= -->
+    <div id="tab-historico" class="hidden space-y-6">
+      <!-- Barra de Agrupamento (Dia / Semana / Mês) e Exportação -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <span class="text-sm font-semibold text-slate-700">Agrupar por:</span>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+            <button type="button" data-period="day" class="period-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-indigo-600 shadow-sm">
+              Dia
+            </button>
+            <button type="button" data-period="week" class="period-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900">
+              Semana
+            </button>
+            <button type="button" data-period="month" class="period-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900">
+              Mês
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnExportHistoryCsv"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition shadow-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Exportar Histórico CSV
+          </button>
+        </div>
+      </section>
+
+      <!-- Resumo do Histórico -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Contagens Salvas</p>
+          <p id="histTotalRecords" class="text-3xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Média Geral do Histórico</p>
+          <p id="histAvgStudents" class="text-3xl font-bold text-indigo-600 mt-1">0,0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Maior Contagem Registrada</p>
+          <p id="histMaxStudents" class="text-3xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+      </section>
+
+      <!-- Lista Agrupada de Registros -->
+      <section id="historyListContainer" class="space-y-4"></section>
+    </div>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Contador de Alunos • Ensino Fundamental (1º ao 9º Ano)</span>
+      <span>Todos os dados, histórico e e-mail do diretor ficam salvos localmente no navegador.</span>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL: CONFIGURAR E-MAIL DO DIRETOR ================= -->
+  <div id="directorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 animate-modal">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">E-mail do Diretor</h3>
+            <p class="text-xs text-slate-500">Usado ao finalizar a contagem para enviar o aviso.</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseDirectorModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="directorForm" class="mt-5 space-y-4">
+        <div>
+          <label for="directorNameInput" class="block text-sm font-medium text-slate-700 mb-1">Nome do(a) Diretor(a) <span class="text-slate-400 font-normal">(opcional)</span></label>
+          <input
+            id="directorNameInput"
+            type="text"
+            placeholder="Ex: Maria Silva"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label for="directorEmailInput" class="block text-sm font-medium text-slate-700 mb-1">E-mail do(a) Diretor(a)</label>
+          <input
+            id="directorEmailInput"
+            type="email"
+            required
+            placeholder="diretoria@escola.com.br"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            id="btnCancelDirectorModal"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-sm font-medium transition"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm"
+          >
+            Salvar E-mail
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: RESUMO & ENVIO AO FINALIZAR CONTAGEM ================= -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-200 animate-modal overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-indigo-50/60">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Contagem Finalizada e Salva!</h3>
+            <p id="reportModalSubtitle" class="text-xs text-slate-600">Salvo no histórico (Dia, Semana e Mês).</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseReportModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-white hover:text-slate-600 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <!-- Destinatário configurado -->
+        <div id="reportDirectorBox" class="rounded-xl p-3.5 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50 border-slate-200">
+          <div class="text-sm">
+            <span class="text-slate-500">Destinatário:</span>
+            <strong id="reportDirectorEmail" class="text-slate-900 ml-1">Não configurado</strong>
+          </div>
+          <button
+            type="button"
+            id="btnEditDirectorFromReport"
+            class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 self-start sm:self-auto"
+          >
+            Alterar e-mail
+          </button>
+        </div>
+
+        <!-- Prévia do relatório -->
+        <div>
+          <label for="reportPreviewText" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+            Prévia do Relatório Completo
+          </label>
+          <textarea
+            id="reportPreviewText"
+            readonly
+            rows="12"
+            class="w-full p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed border border-slate-700 focus:outline-none resize-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+        <button
+          type="button"
+          id="btnCopyReport"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-sm font-semibold transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Copiar Relatório
+        </button>
+
+        <button
+          type="button"
+          id="btnSendDirectorEmail"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          Enviar para E-mail do Diretor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CONFIRMAÇÃO ZERAR TUDO ================= -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 animate-modal">
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Zerar todos os contadores?</h3>
+          <p class="text-sm text-slate-600 mt-1">
+            Esta ação definirá a quantidade de alunos de todas as 37 turmas da contagem atual como <strong>0</strong>. O histórico salvo não será afetado.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 mt-6">
+        <button
+          id="btnCancelReset"
+          type="button"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-sm font-medium transition"
+        >
+          Cancelar
+        </button>
+        <button
+          id="btnConfirmReset"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition shadow-sm"
+        >
+          Sim, zerar tudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg flex items-center gap-2">
+    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Ação concluída</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÕES E CONSTANTES
+    // =========================================================================
+    const STORAGE_KEY_COUNTS = 'contador_alunos_ef_v2_counts';
+    const STORAGE_KEY_HISTORY = 'contador_alunos_ef_v2_history';
+    const STORAGE_KEY_DIRECTOR = 'contador_alunos_ef_v2_director';
+
+    // 1º ao 9º Ano: A–D por padrão, com exceção do 2º Ano que vai de A–E (total: 37 turmas)
+    const GRADES_CONFIG = [
+      { id: 1, name: '1º Ano', stage: 'iniciais', classes: ['A', 'B', 'C', 'D'] },
+      { id: 2, name: '2º Ano', stage: 'iniciais', classes: ['A', 'B', 'C', 'D', 'E'] },
+      { id: 3, name: '3º Ano', stage: 'iniciais', classes: ['A', 'B', 'C', 'D'] },
+      { id: 4, name: '4º Ano', stage: 'iniciais', classes: ['A', 'B', 'C', 'D'] },
+      { id: 5, name: '5º Ano', stage: 'iniciais', classes: ['A', 'B', 'C', 'D'] },
+      { id: 6, name: '6º Ano', stage: 'finais', classes: ['A', 'B', 'C', 'D'] },
+      { id: 7, name: '7º Ano', stage: 'finais', classes: ['A', 'B', 'C', 'D'] },
+      { id: 8, name: '8º Ano', stage: 'finais', classes: ['A', 'B', 'C', 'D'] },
+      { id: 9, name: '9º Ano', stage: 'finais', classes: ['A', 'B', 'C', 'D'] },
+    ];
+
+    const TOTAL_CLASSES = GRADES_CONFIG.reduce((acc, g) => acc + g.classes.length, 0);
+
+    // Estado da aplicação
+    let counts = {};
+    let historyRecords = [];
+    let directorConfig = { name: '', email: '' };
+    let currentFilter = 'all';
+    let currentPeriod = 'day'; // 'day' | 'week' | 'month'
+    let activeSnapshotForModal = null;
+    let toastTimeout = null;
+
+    // =========================================================================
+    // UTILITÁRIOS DE DATA (DIA, SEMANA ISO, MÊS)
+    // =========================================================================
+    function getISOWeekData(date) {
+      const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
+      return {
+        year: temp.getUTCFullYear(),
+        week: String(weekNo).padStart(2, '0'),
+        key: `${temp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`,
+        label: `Semana ${String(weekNo).padStart(2, '0')}/${temp.getUTCFullYear()}`
+      };
+    }
+
+    function formatDateBR(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function formatTimeBR(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getMonthLabel(monthKey) {
+      const [year, month] = monthKey.split('-');
+      const d = new Date(Number(year), Number(month) - 1, 1);
+      const name = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
+    function getClassKey(gradeId, classLetter) {
+      return `${gradeId}-${classLetter}`;
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA (localStorage)
+    // =========================================================================
+    function loadAllData() {
+      // 1. Contagem atual
+      const defaultCounts = {};
+      GRADES_CONFIG.forEach(grade => {
+        grade.classes.forEach(letter => {
+          defaultCounts[getClassKey(grade.id, letter)] = 0;
+        });
+      });
+
+      try {
+        const savedCounts = localStorage.getItem(STORAGE_KEY_COUNTS);
+        if (savedCounts) {
+          const parsed = JSON.parse(savedCounts);
+          Object.keys(defaultCounts).forEach(key => {
+            const val = parseInt(parsed[key], 10);
+            defaultCounts[key] = Number.isFinite(val) && val >= 0 ? val : 0;
+          });
+        }
+      } catch (err) {
+        console.warn('Erro ao carregar contagem:', err);
+      }
+      counts = defaultCounts;
+
+      // 2. Histórico
+      try {
+        const savedHistory = localStorage.getItem(STORAGE_KEY_HISTORY);
+        historyRecords = savedHistory ? JSON.parse(savedHistory) : [];
+        if (!Array.isArray(historyRecords)) historyRecords = [];
+      } catch (err) {
+        console.warn('Erro ao carregar histórico:', err);
+        historyRecords = [];
+      }
+
+      // 3. E-mail do Diretor
+      try {
+        const savedDirector = localStorage.getItem(STORAGE_KEY_DIRECTOR);
+        if (savedDirector) {
+          const parsed = JSON.parse(savedDirector);
+          directorConfig = {
+            name: parsed.name || '',
+            email: parsed.email || ''
+          };
+        }
+      } catch (err) {
+        console.warn('Erro ao carregar e-mail do diretor:', err);
+      }
+    }
+
+    function saveCounts() {
+      try {
+        localStorage.setItem(STORAGE_KEY_COUNTS, JSON.stringify(counts));
+        const statusEl = document.getElementById('saveStatus');
+        if (statusEl) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          statusEl.textContent = `Salvo automaticamente às ${hh}:${mm}`;
+        }
+      } catch (err) {
+        console.warn('Erro ao salvar contagem:', err);
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyRecords));
+        updateHistoryBadge();
+      } catch (err) {
+        console.warn('Erro ao salvar histórico:', err);
+      }
+    }
+
+    function saveDirector() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DIRECTOR, JSON.stringify(directorConfig));
+        updateDirectorHeaderLabel();
+      } catch (err) {
+        console.warn('Erro ao salvar e-mail do diretor:', err);
+      }
+    }
+
+    // =========================================================================
+    // UI AUXILIAR (TOAST, MODAIS, BADGES)
+    // =========================================================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function updateDirectorHeaderLabel() {
+      const label = document.getElementById('headerDirectorLabel');
+      if (directorConfig.email) {
+        label.textContent = directorConfig.name ? `Diretor(a): ${directorConfig.name}` : directorConfig.email;
+      } else {
+        label.textContent = 'Configurar E-mail do Diretor';
+      }
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById('historyCountBadge');
+      if (badge) badge.textContent = historyRecords.length;
+    }
+
+    // =========================================================================
+    // CÁLCULOS E ATUALIZAÇÃO DA CONTAGEM ATUAL
+    // =========================================================================
+    function getGradeTotal(gradeId, sourceCounts = counts) {
+      const grade = GRADES_CONFIG.find(g => g.id === gradeId);
+      if (!grade) return 0;
+      return grade.classes.reduce((sum, letter) => sum + (sourceCounts[getClassKey(gradeId, letter)] || 0), 0);
+    }
+
+    function getSchoolTotal(sourceCounts = counts) {
+      return Object.values(sourceCounts).reduce((sum, val) => sum + (Number(val) || 0), 0);
+    }
+
+    function updateSummaryStats() {
+      const totalStudents = getSchoolTotal();
+      const average = TOTAL_CLASSES > 0 ? totalStudents / TOTAL_CLASSES : 0;
+
+      document.getElementById('statTotalStudents').textContent = totalStudents.toLocaleString('pt-BR');
+      document.getElementById('statTotalClasses').textContent = TOTAL_CLASSES;
+      document.getElementById('statAverage').textContent = average.toFixed(1).replace('.', ',');
+
+      GRADES_CONFIG.forEach(grade => {
+        const badge = document.getElementById(`grade-total-${grade.id}`);
+        if (badge) {
+          const gTotal = getGradeTotal(grade.id);
+          badge.textContent = `${gTotal} ${gTotal === 1 ? 'aluno' : 'alunos'}`;
+        }
+      });
+    }
+
+    function setClassCount(gradeId, classLetter, newValue) {
+      const key = getClassKey(gradeId, classLetter);
+      const parsed = parseInt(newValue, 10);
+      const safeValue = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+
+      counts[key] = safeValue;
+
+      const input = document.getElementById(`input-${key}`);
+      if (input && input.value !== String(safeValue)) {
+        input.value = safeValue;
+      }
+
+      saveCounts();
+      updateSummaryStats();
+    }
+
+    function adjustClassCount(gradeId, classLetter, delta) {
+      const key = getClassKey(gradeId, classLetter);
+      const next = Math.max(0, (counts[key] || 0) + delta);
+      setClassCount(gradeId, classLetter, next);
+    }
+
+    function resetSingleClass(gradeId, classLetter) {
+      setClassCount(gradeId, classLetter, 0);
+      showToast(`${gradeId}º Ano ${classLetter} zerado.`);
+    }
+
+    function resetAllCounts() {
+      Object.keys(counts).forEach(key => {
+        counts[key] = 0;
+      });
+      saveCounts();
+      renderGrades();
+      updateSummaryStats();
+      showToast('Todos os contadores foram zerados.');
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DAS SÉRIES E TURMAS
+    // =========================================================================
+    function renderGrades() {
+      const container = document.getElementById('gradesContainer');
+      container.innerHTML = '';
+
+      const filteredGrades = GRADES_CONFIG.filter(grade => {
+        if (currentFilter === 'all') return true;
+        return grade.stage === currentFilter;
+      });
+
+      filteredGrades.forEach(grade => {
+        const section = document.createElement('div');
+        section.className = 'bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden';
+
+        const stageLabel = grade.stage === 'iniciais' ? 'Anos Iniciais' : 'Anos Finais';
+        const stageBadgeClass = grade.stage === 'iniciais'
+          ? 'bg-sky-50 text-sky-700 border-sky-200'
+          : 'bg-violet-50 text-violet-700 border-violet-200';
+
+        // 5 colunas no desktop para o 2º ano, 4 para os demais
+        const gridColsClass = grade.classes.length === 5
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
+          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+
+        const cardsHtml = grade.classes.map(letter => {
+          const key = getClassKey(grade.id, letter);
+          const value = counts[key] || 0;
+          const isSecondGradeE = grade.id === 2 && letter === 'E';
+
+          const cardStyle = isSecondGradeE
+            ? 'bg-amber-50/70 border-amber-300 ring-1 ring-amber-200/70'
+            : 'bg-slate-50/80 border-slate-200 hover:border-indigo-300';
+
+          const labelBadge = isSecondGradeE
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-200/90 text-amber-900 uppercase tracking-wide">Turma E</span>`
+            : '';
+
+          return `
+            <div class="rounded-xl border p-4 transition flex flex-col justify-between gap-3 ${cardStyle}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-bold text-slate-900">${grade.id}º ${letter}</span>
+                    ${labelBadge}
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Sala ${letter}</p>
+                </div>
+
+                <button
+                  type="button"
+                  title="Zerar ${grade.id}º Ano ${letter}"
+                  onclick="resetSingleClass(${grade.id}, '${letter}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  aria-label="Diminuir alunos do ${grade.id}º ${letter}"
+                  onclick="adjustClassCount(${grade.id}, '${letter}', -1)"
+                  class="w-11 h-11 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 active:scale-95 text-slate-700 font-bold text-xl flex items-center justify-center shadow-sm transition shrink-0"
+                >
+                  &minus;
+                </button>
+
+                <input
+                  id="input-${key}"
+                  type="number"
+                  min="0"
+                  inputmode="numeric"
+                  value="${value}"
+                  aria-label="Quantidade de alunos no ${grade.id}º Ano ${letter}"
+                  oninput="setClassCount(${grade.id}, '${letter}', this.value)"
+                  onfocus="this.select()"
+                  class="w-full h-11 text-center text-2xl font-extrabold text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                />
+
+                <button
+                  type="button"
+                  aria-label="Aumentar alunos do ${grade.id}º ${letter}"
+                  onclick="adjustClassCount(${grade.id}, '${letter}', 1)"
+                  class="w-11 h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xl flex items-center justify-center shadow-sm transition shrink-0"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        section.innerHTML = `
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-white">
+            <div class="flex items-center gap-3 flex-wrap">
+              <h2 class="text-lg font-bold text-slate-900">${grade.name}</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border ${stageBadgeClass}">${stageLabel}</span>
+              <span class="text-xs text-slate-500">${grade.classes.length} turmas (${grade.classes[0]} a ${grade.classes[grade.classes.length - 1]})</span>
+            </div>
+            <div id="grade-total-${grade.id}" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-bold border border-indigo-100">
+              ${getGradeTotal(grade.id)} ${getGradeTotal(grade.id) === 1 ? 'aluno' : 'alunos'}
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 grid ${gridColsClass} gap-3 sm:gap-4">
+            ${cardsHtml}
+          </div>
+        `;
+
+        container.appendChild(section);
+      });
+    }
+
+    // =========================================================================
+    // FINALIZAR CONTAGEM, RELATÓRIO E ENVIO AO DIRETOR
+    // =========================================================================
+    function buildReportText(snapshot) {
+      const greeting = directorConfig.name
+        ? `Prezado(a) Diretor(a) ${directorConfig.name},`
+        : 'Prezado(a) Diretor(a),';
+
+      const dateStr = formatDateBR(snapshot.timestamp);
+      const timeStr = formatTimeBR(snapshot.timestamp);
+      const avg = (snapshot.totalStudents / TOTAL_CLASSES).toFixed(1).replace('.', ',');
+
+      const lines = [
+        greeting,
+        '',
+        `Segue o relatório completo da contagem de alunos realizada em ${dateStr} às ${timeStr} (${snapshot.weekLabel}).`,
+        '',
+        '========================================',
+        `TOTAL GERAL DE ALUNOS: ${snapshot.totalStudents}`,
+        `MÉDIA POR TURMA: ${avg} (${TOTAL_CLASSES} turmas)`,
+        '========================================',
+        '',
+        'RESUMO POR SÉRIE E TURMA:'
+      ];
+
+      GRADES_CONFIG.forEach(grade => {
+        const gTotal = getGradeTotal(grade.id, snapshot.counts);
+        const classBreakdown = grade.classes
+          .map(letter => `${letter}: ${snapshot.counts[getClassKey(grade.id, letter)] || 0}`)
+          .join(' | ');
+        lines.push(`• ${grade.name}: ${gTotal} alunos  [${classBreakdown}]`);
+      });
+
+      lines.push('');
+      lines.push('Atenciosamente,');
+      lines.push('Equipe de Contagem Escolar');
+
+      return lines.join('\n');
+    }
+
+    function openReportModalForSnapshot(snapshot) {
+      activeSnapshotForModal = snapshot;
+      const reportText = buildReportText(snapshot);
+
+      document.getElementById('reportModalSubtitle').textContent =
+        `Registro de ${formatDateBR(snapshot.timestamp)} às ${formatTimeBR(snapshot.timestamp)} • ${snapshot.weekLabel}`;
+
+      document.getElementById('reportPreviewText').value = reportText;
+
+      const emailEl = document.getElementById('reportDirectorEmail');
+      if (directorConfig.email) {
+        emailEl.textContent = directorConfig.name
+          ? `${directorConfig.name} <${directorConfig.email}>`
+          : directorConfig.email;
+      } else {
+        emailEl.textContent = 'Não configurado (clique em "Alterar e-mail")';
+      }
+
+      openModal('reportModal');
+    }
+
+    function finishCount() {
+      const now = new Date();
+      const iso = now.toISOString();
+      const weekData = getISOWeekData(now);
+      const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+      const snapshot = {
+        id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        timestamp: iso,
+        dayKey,
+        weekKey: weekData.key,
+        weekLabel: weekData.label,
+        monthKey,
+        totalStudents: getSchoolTotal(counts),
+        counts: { ...counts }
+      };
+
+      historyRecords.unshift(snapshot);
+      saveHistory();
+      renderHistory();
+      showToast('Contagem finalizada e salva no histórico!');
+      openReportModalForSnapshot(snapshot);
+    }
+
+    function copyReportToClipboard() {
+      const textarea = document.getElementById('reportPreviewText');
+      if (!textarea) return;
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Relatório copiado para a área de transferência!');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.');
+      }
+      window.getSelection().removeAllRanges();
+    }
+
+    function sendReportViaMailto() {
+      if (!activeSnapshotForModal) return;
+
+      if (!directorConfig.email) {
+        showToast('Configure o e-mail do diretor primeiro.');
+        closeModal('reportModal');
+        openDirectorModal();
+        return;
+      }
+
+      const dateStr = formatDateBR(activeSnapshotForModal.timestamp);
+      const subject = `Relatório de Contagem de Alunos - ${dateStr}`;
+      const body = buildReportText(activeSnapshotForModal);
+
+      const mailtoUrl = `mailto:${encodeURIComponent(directorConfig.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+      showToast('Abrindo seu aplicativo de e-mail...');
+    }
+
+    function openDirectorModal() {
+      document.getElementById('directorNameInput').value = directorConfig.name || '';
+      document.getElementById('directorEmailInput').value = directorConfig.email || '';
+      openModal('directorModal');
+    }
+
+    // =========================================================================
+    // HISTÓRICO (AGRUPADO POR DIA / SEMANA / MÊS)
+    // =========================================================================
+    function deleteHistoryRecord(recordId) {
+      historyRecords = historyRecords.filter(r => r.id !== recordId);
+      saveHistory();
+      renderHistory();
+      showToast('Registro removido do histórico.');
+    }
+
+    function viewHistoryRecordReport(recordId) {
+      const rec = historyRecords.find(r => r.id === recordId);
+      if (rec) openReportModalForSnapshot(rec);
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyListContainer');
+      const totalRecordsEl = document.getElementById('histTotalRecords');
+      const avgStudentsEl = document.getElementById('histAvgStudents');
+      const maxStudentsEl = document.getElementById('histMaxStudents');
+
+      const totalRecords = historyRecords.length;
+      const sumTotal = historyRecords.reduce((acc, r) => acc + r.totalStudents, 0);
+      const avgTotal = totalRecords > 0 ? sumTotal / totalRecords : 0;
+      const maxTotal = totalRecords > 0 ? Math.max(...historyRecords.map(r => r.totalStudents)) : 0;
+
+      totalRecordsEl.textContent = totalRecords;
+      avgStudentsEl.textContent = avgTotal.toFixed(1).replace('.', ',');
+      maxStudentsEl.textContent = maxTotal.toLocaleString('pt-BR');
+
+      if (totalRecords === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">Nenhuma contagem finalizada ainda</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+              Preencha a quantidade de alunos na aba <strong>Contagem Atual</strong> e clique em <strong>Finalizar Contagem</strong> para salvar os registros por dia, semana e mês.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Agrupa conforme o período selecionado
+      const groupsMap = new Map();
+      historyRecords.forEach(rec => {
+        let groupKey = rec.dayKey;
+        let groupTitle = formatDateBR(rec.timestamp);
+
+        if (currentPeriod === 'week') {
+          groupKey = rec.weekKey;
+          groupTitle = rec.weekLabel;
+        } else if (currentPeriod === 'month') {
+          groupKey = rec.monthKey;
+          groupTitle = getMonthLabel(rec.monthKey);
+        }
+
+        if (!groupsMap.has(groupKey)) {
+          groupsMap.set(groupKey, { key: groupKey, title: groupTitle, items: [] });
+        }
+        groupsMap.get(groupKey).items.push(rec);
+      });
+
+      const sortedGroups = Array.from(groupsMap.values()).sort((a, b) => b.key.localeCompare(a.key));
+
+      container.innerHTML = sortedGroups.map(group => {
+        const gSum = group.items.reduce((acc, r) => acc + r.totalStudents, 0);
+        const gAvg = (gSum / group.items.length).toFixed(1).replace('.', ',');
+
+        const itemsHtml = group.items.map(rec => {
+          const gradesChips = GRADES_CONFIG.map(grade => {
+            const gTotal = getGradeTotal(grade.id, rec.counts);
+            return `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-medium">${grade.id}º: <strong>${gTotal}</strong></span>`;
+          }).join('');
+
+          return `
+            <div class="p-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="text-sm font-bold text-slate-900">${formatDateBR(rec.timestamp)} às ${formatTimeBR(rec.timestamp)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                    ${rec.totalStudents} alunos
+                  </span>
+                  <span class="text-xs text-slate-400">${rec.weekLabel}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${gradesChips}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="viewHistoryRecordReport('${rec.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold transition"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  Relatório / E-mail
+                </button>
+                <button
+                  type="button"
+                  title="Excluir registro"
+                  onclick="deleteHistoryRecord('${rec.id}')"
+                  class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <h3 class="text-base font-bold text-slate-900">${group.title}</h3>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600">
+                  ${group.items.length} ${group.items.length === 1 ? 'registro' : 'registros'}
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-600">
+                <span>Média: <strong class="text-slate-900">${gAvg}</strong> alunos</span>
+                <span>Soma acumulada: <strong class="text-indigo-700">${gSum}</strong></span>
+              </div>
+            </div>
+            <div>
+              ${itemsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // EXPORTAÇÃO CSV (ATUAL E HISTÓRICO)
+    // =========================================================================
+    function downloadCsv(filename, rows) {
+      const csvContent = '\uFEFF' + rows.map(r => r.join(';')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCurrentCsv() {
+      const rows = [['Etapa', 'Série', 'Turma', 'Quantidade de Alunos']];
+      GRADES_CONFIG.forEach(grade => {
+        const etapa = grade.stage === 'iniciais' ? 'Anos Iniciais' : 'Anos Finais';
+        grade.classes.forEach(letter => {
+          rows.push([etapa, grade.name, letter, counts[getClassKey(grade.id, letter)] || 0]);
+        });
+      });
+      rows.push([]);
+      rows.push(['Resumo', 'Total de Turmas', '', TOTAL_CLASSES]);
+      rows.push(['Resumo', 'Total Geral de Alunos', '', getSchoolTotal()]);
+      rows.push(['Resumo', 'Média por Turma', '', (getSchoolTotal() / TOTAL_CLASSES).toFixed(1).replace('.', ',')]);
+
+      const today = new Date().toISOString().slice(0, 10);
+      downloadCsv(`contagem-alunos-atual-${today}.csv`, rows);
+      showToast('CSV da contagem atual exportado!');
+    }
+
+    function exportHistoryCsv() {
+      if (historyRecords.length === 0) {
+        showToast('Não há registros no histórico para exportar.');
+        return;
+      }
+
+      const header = ['Data', 'Hora', 'Semana', 'Mês', 'Total Geral'];
+      GRADES_CONFIG.forEach(g => header.push(g.name));
+
+      const rows = [header];
+      historyRecords.forEach(rec => {
+        const row = [
+          formatDateBR(rec.timestamp),
+          formatTimeBR(rec.timestamp),
+          rec.weekLabel,
+          getMonthLabel(rec.monthKey),
+          rec.totalStudents
+        ];
+        GRADES_CONFIG.forEach(g => row.push(getGradeTotal(g.id, rec.counts)));
+        rows.push(row);
+      });
+
+      const today = new Date().toISOString().slice(0, 10);
+      downloadCsv(`historico-contagem-alunos-${today}.csv`, rows);
+      showToast('CSV do histórico exportado com sucesso!');
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO E EVENTOS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAllData();
+      updateDirectorHeaderLabel();
+      updateHistoryBadge();
+      renderGrades();
+      updateSummaryStats();
+      renderHistory();
+
+      // Alternância de Abas Principais
+      const mainTabBtns = document.querySelectorAll('.main-tab-btn');
+      mainTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          mainTabBtns.forEach(b => {
+            b.classList.remove('border-indigo-600', 'text-indigo-600', 'font-semibold');
+            b.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+          });
+          btn.classList.add('border-indigo-600', 'text-indigo-600', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+
+          document.getElementById('tab-contagem').classList.toggle('hidden', target !== 'contagem');
+          document.getElementById('tab-historico').classList.toggle('hidden', target !== 'historico');
+          if (target === 'historico') renderHistory();
+        });
+      });
+
+      // Filtros por Etapa (Contagem Atual)
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          filterButtons.forEach(b => {
+            b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+            b.classList.add('text-slate-600', 'hover:bg-slate-100');
+          });
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          renderGrades();
+        });
+      });
+
+      // Botões de Período (Histórico: Dia / Semana / Mês)
+      const periodButtons = document.querySelectorAll('.period-btn');
+      periodButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentPeriod = btn.dataset.period;
+          periodButtons.forEach(b => {
+            b.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm', 'font-semibold');
+            b.classList.add('text-slate-600', 'font-medium');
+          });
+          btn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm', 'font-semibold');
+          btn.classList.remove('text-slate-600', 'font-medium');
+          renderHistory();
+        });
+      });
+
+      // Ações do Cabeçalho
+      document.getElementById('btnFinishCount').addEventListener('click', finishCount);
+      document.getElementById('btnExportCurrentCsv').addEventListener('click', exportCurrentCsv);
+      document.getElementById('btnExportHistoryCsv').addEventListener('click', exportHistoryCsv);
+
+      // Modal E-mail do Diretor
+      document.getElementById('btnOpenDirectorModal').addEventListener('click', openDirectorModal);
+      document.getElementById('btnCloseDirectorModal').addEventListener('click', () => closeModal('directorModal'));
+      document.getElementById('btnCancelDirectorModal').addEventListener('click', () => closeModal('directorModal'));
+      document.getElementById('directorForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        directorConfig = {
+          name: document.getElementById('directorNameInput').value.trim(),
+          email: document.getElementById('directorEmailInput').value.trim()
+        };
+        saveDirector();
+        closeModal('directorModal');
+        showToast('E-mail do diretor salvo!');
+      });
+
+      // Modal de Relatório / Envio
+      document.getElementById('btnCloseReportModal').addEventListener('click', () => closeModal('reportModal'));
+      document.getElementById('btnCopyReport').addEventListener('click', copyReportToClipboard);
+      document.getElementById('btnSendDirectorEmail').addEventListener('click', sendReportViaMailto);
+      document.getElementById('btnEditDirectorFromReport').addEventListener('click', () => {
+        closeModal('reportModal');
+        openDirectorModal();
+      });
+
+      // Modal Zerar Tudo
+      document.getElementById('btnOpenResetModal').addEventListener('click', () => openModal('resetModal'));
+      document.getElementById('btnCancelReset').addEventListener('click', () => closeModal('resetModal'));
+      document.getElementById('btnConfirmReset').addEventListener('click', () => {
+        resetAllCounts();
+        closeModal('resetModal');
+      });
+
+      // Fecha modais ao clicar no fundo escuro
+      ['directorModal', 'reportModal', 'resetModal'].forEach(modalId => {
+        const modal = document.getElementById(modalId);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(modalId);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
